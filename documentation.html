@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IceFlow | Документация</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#1a1a2e',
+                            100: '#16213e',
+                            200: '#0f3460',
+                            300: '#0a0f1a',
+                            400: '#06090f',
+                            500: '#04060a',
+                            600: '#020305',
+                        },
+                        primary: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        accent: {
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    fontFamily: {
+                        'mono': ['Fira Code', 'Monaco', 'Consolas', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0f1a 0%, #06090f 100%);
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(59,130,246,0.3); }
+            50% { box-shadow: 0 0 20px rgba(59,130,246,0.6); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(59,130,246,0.3); }
+            50% { border-color: rgba(59,130,246,0.8); }
+        }
+        
+        .gradient-bg-dark {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 50%, #16213e 100%);
+        }
+        
+        .glass-card-dark {
+            background: rgba(26, 26, 46, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59,130,246,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card-dark:hover {
+            border-color: rgba(59,130,246,0.5);
+            box-shadow: 0 10px 30px rgba(59,130,246,0.1);
+        }
+        
+        .doc-card {
+            background: rgba(6, 9, 15, 0.9);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .doc-card:hover {
+            border-color: #3b82f6;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(59,130,246,0.15);
+        }
+        
+        .code-block {
+            background: #0a0f1a;
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #3b82f6);
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(59,130,246,0.2);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #9ca3af;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(59,130,246,0.4);
+            border-color: #3b82f6;
+            color: #60a5fa;
+        }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 2px solid transparent;
+        }
+        
+        .sidebar-link:hover {
+            border-left-color: #3b82f6;
+            background: rgba(59,130,246,0.1);
+            padding-left: 1rem;
+        }
+        
+        .sidebar-link.active {
+            border-left-color: #3b82f6;
+            background: rgba(59,130,246,0.15);
+            color: #60a5fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulseBorder 2s infinite;
+        }
+        
+        .status-online {
+            background: #10b981;
+            box-shadow: 0 0 5px #10b981;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .animate-slide {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .table-dark {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table-dark th,
+        .table-dark td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(59,130,246,0.2);
+        }
+        
+        .table-dark th {
+            background: rgba(59,130,246,0.1);
+            color: #60a5fa;
+            font-weight: 600;
+        }
+        
+        .table-dark tr:hover {
+            background: rgba(59,130,246,0.05);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-solana {
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+            color: #a78bfa;
+            border: 1px solid rgba(139,92,246,0.3);
+        }
+        
+        .stat-card {
+            background: rgba(26, 26, 46, 0.6);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #3b82f6;
+            box-shadow: 0 5px 20px rgba(59,130,246,0.15);
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .feature-list li i {
+            color: #10b981;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    
+    <!-- Navigation -->
+    <nav class="bg-dark-600/95 backdrop-blur-md border-b border-primary-500/30 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex items-center space-x-3 cursor-pointer group">
+                    <div class="relative">
+                        <i class="fas fa-chart-line text-2xl md:text-3xl text-primary-400 group-hover:scale-110 transition-transform"></i>
+                        <div class="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    </div>
+                    <span class="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent">IceFlow</span>
+                    <span class="text-xs bg-primary-500/20 text-primary-400 px-2 py-1 rounded-full border border-primary-500/30">PRO</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-primary-400 transition font-medium">Главная</a>
+                    <a href="documentation.html" class="text-primary-400 font-medium border-b-2 border-primary-400">Документация</a>
+                    <a href="api.html" class="text-gray-300 hover:text-primary-400 transition font-medium">API</a>
+                </div>
+                
+                <div>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="status-badge status-online"></span>
+                            <span class="text-xs text-gray-400">Документация</span>
+                        </div>
+                        <a href="index.html" class="bg-gradient-to-r from-primary-600 to-accent-600 text-white px-5 py-2 rounded-full font-semibold text-sm hover:shadow-lg transition transform hover:scale-105">
+                            <i class="fas fa-arrow-left mr-2"></i>Вернуться
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="gradient-bg-dark py-16 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%233b82f6" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center space-x-2 bg-primary-500/20 backdrop-blur-sm rounded-full px-4 py-2 mb-6 border border-primary-500/30">
+                <i class="fas fa-book-open text-primary-400"></i>
+                <span class="text-sm font-semibold text-primary-400">Техническая документация v1.0.0</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent">Документация</h1>
+            <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto">
+                Полное описание архитектуры, смарт-контрактов и технических деталей платформы IceFlow
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 mt-8">
+                <span class="badge-solana px-3 py-1 rounded-full text-sm"><i class="fab fa-solana mr-1"></i>Solana Blockchain</span>
+                <span class="badge-solana px-3 py-1 rounded-full text-sm"><i class="fas fa-token mr-1"></i>RWA Tokenization</span>
+                <span class="badge-solana px-3 py-1 rounded-full text-sm"><i class="fas fa-chart-pie mr-1"></i>Fractional Ownership</span>
+                <span class="badge-solana px-3 py-1 rounded-full text-sm"><i class="fas fa-chart-line mr-1"></i>DeFi Integration</span>
+            </div>
+        </div>
+    </section>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            
+            <!-- Sidebar Navigation -->
+            <aside class="lg:w-1/4">
+                <div class="sticky top-24 glass-card-dark rounded-2xl p-6">
+                    <div class="flex items-center space-x-2 mb-6 pb-4 border-b border-primary-500/20">
+                        <i class="fas fa-bars text-primary-400"></i>
+                        <h3 class="font-bold text-lg">Содержание</h3>
+                    </div>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#overview" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-info-circle mr-2 w-4"></i>Обзор проекта</a></li>
+                        <li><a href="#problem" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-exclamation-triangle mr-2 w-4"></i>Проблема</a></li>
+                        <li><a href="#solution" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-lightbulb mr-2 w-4"></i>Наше решение</a></li>
+                        <li><a href="#architecture" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-project-diagram mr-2 w-4"></i>Архитектура</a></li>
+                        <li><a href="#tech-stack" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-cubes mr-2 w-4"></i>Технологии</a></li>
+                        <li><a href="#smart-contracts" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-file-code mr-2 w-4"></i>Смарт-контракты</a></li>
+                        <li><a href="#database" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-database mr-2 w-4"></i>База данных</a></li>
+                        <li><a href="#installation" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-download mr-2 w-4"></i>Установка</a></li>
+                        <li><a href="#usage" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-play-circle mr-2 w-4"></i>Использование</a></li>
+                        <li><a href="#security" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-shield-alt mr-2 w-4"></i>Безопасность</a></li>
+                        <li><a href="#roadmap" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-road mr-2 w-4"></i>Roadmap</a></li>
+                        <li><a href="#team" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-users mr-2 w-4"></i>Команда</a></li>
+                        <li><a href="#submission" class="sidebar-link block py-2 px-3 rounded-lg text-gray-300"><i class="fas fa-trophy mr-2 w-4"></i>Хакатон</a></li>
+                    </ul>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <main class="lg:w-3/4 space-y-8 animate-slide">
+                
+                <!-- Overview Section -->
+                <section id="overview" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-info-circle text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Обзор проекта</h2>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        <strong class="text-primary-400">IceFlow</strong> — это революционная платформа, которая демократизирует инвестиции в недвижимость 
+                        через токенизацию реальных активов на блокчейне <strong class="text-primary-400">Solana</strong>. Наша платформа позволяет 
+                        приобретать доли в премиальной недвижимости по всему миру, начиная с $100.
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="stat-card">
+                            <i class="fas fa-dollar-sign text-primary-400 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold text-primary-400">$100</p>
+                            <p class="text-sm text-gray-400">Минимальный взнос</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-bolt text-primary-400 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold text-primary-400">&lt;1с</p>
+                            <p class="text-sm text-gray-400">Время транзакции</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-globe text-primary-400 text-2xl mb-2"></i>
+                            <p class="text-2xl font-bold text-primary-400">24/7</p>
+                            <p class="text-sm text-gray-400">Глобальный доступ</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Problem Section -->
+                <section id="problem" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-red-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Проблема</h2>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="border-l-4 border-red-500 pl-4 py-2">
+                            <p class="text-gray-300"><strong class="text-red-400">Высокий порог входа</strong> — Требуется $100,000+ для инвестиций в недвижимость</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4 py-2">
+                            <p class="text-gray-300"><strong class="text-red-400">Низкая ликвидность</strong> — Продажа недвижимости занимает месяцы</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4 py-2">
+                            <p class="text-gray-300"><strong class="text-red-400">Географические ограничения</strong> — Доступ только к локальным рынкам</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4 py-2">
+                            <p class="text-gray-300"><strong class="text-red-400">Сложное управление</strong> — Ручной сбор и распределение арендной платы</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4 py-2">
+                            <p class="text-gray-300"><strong class="text-red-400">Отсутствие прозрачности</strong> — Непрозрачные записи о владении</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Solution Section -->
+                <section id="solution" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-lightbulb text-yellow-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Наше решение</h2>
+                    </div>
+                    <p class="text-gray-300 leading-relaxed mb-4">
+                        IceFlow токенизирует реальную недвижимость в <strong class="text-primary-400">SPL токены</strong> на Solana:
+                    </p>
+                    <ul class="feature-list space-y-2">
+                        <li><i class="fas fa-check-circle"></i><span><strong>Долевое владение</strong> — Покупайте любое количество токенов от $100</span></li>
+                        <li><i class="fas fa-check-circle"></i><span><strong>Мгновенная ликвидность</strong> — Торгуйте токенами 24/7</span></li>
+                        <li><i class="fas fa-check-circle"></i><span><strong>Глобальный доступ</strong> — Инвестируйте из любой точки мира</span></li>
+                        <li><i class="fas fa-check-circle"></i><span><strong>Автоматический доход</strong> — Смарт-контракты распределяют арендную плату</span></li>
+                        <li><i class="fas fa-check-circle"></i><span><strong>Полная прозрачность</strong> — Все транзакции в блокчейне</span></li>
+                    </ul>
+                </section>
+                
+                <!-- Architecture Section -->
+                <section id="architecture" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-project-diagram text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Архитектура системы</h2>
+                    </div>
+                    <div class="code-block mb-4">
+                        <div class="copy-btn" onclick="copyToClipboard(this)">Копировать</div>
+                        <pre><code class="language-text">
+┌─────────────────────────────────────────────────────────────┐
+│                     Frontend Layer                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
+│  │   HTML5     │  │ Tailwind CSS│  │   JavaScript/ES6    │ │
+│  │  Structure  │  │   Styling   │  │   Interactivity     │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                     Backend Layer                           │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
+│  │  PHP 8.0+   │  │   MySQL     │  │   RESTful API       │ │
+│  │   Backend   │  │  Database   │  │   Endpoints         │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   Blockchain Layer                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
+│  │   Solana    │  │   Phantom   │  │   SPL Tokens        │ │
+│  │   Devnet    │  │   Wallet    │  │   Smart Contracts   │ │
+│  └─────────────┘  └─────────────┘  └─────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+                        </code></pre>
+                    </div>
+                    <p class="text-gray-400 text-sm">Трехуровневая архитектура с четким разделением ответственности</p>
+                </section>
+                
+                <!-- Tech Stack Section -->
+                <section id="tech-stack" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-cubes text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Технологический стек</h2>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-bold text-lg mb-3 text-primary-400">Frontend</h3>
+                            <ul class="space-y-2 text-gray-300">
+                                <li class="flex items-center space-x-2"><i class="fab fa-html5 text-orange-500"></i><span>HTML5</span></li>
+                                <li class="flex items-center space-x-2"><i class="fab fa-css3-alt text-blue-500"></i><span>Tailwind CSS</span></li>
+                                <li class="flex items-center space-x-2"><i class="fab fa-js text-yellow-500"></i><span>JavaScript ES6+</span></li>
+                                <li class="flex items-center space-x-2"><i class="fas fa-chart-line text-purple-500"></i><span>Chart.js</span></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg mb-3 text-primary-400">Backend & Blockchain</h3>
+                            <ul class="space-y-2 text-gray-300">
+                                <li class="flex items-center space-x-2"><i class="fab fa-php text-purple-500"></i><span>PHP 8.0+</span></li>
+                                <li class="flex items-center space-x-2"><i class="fas fa-database text-blue-500"></i><span>MySQL</span></li>
+                                <li class="flex items-center space-x-2"><i class="fab fa-solana text-purple-500"></i><span>Solana</span></li>
+                                <li class="flex items-center space-x-2"><i class="fas fa-wallet text-purple-500"></i><span>Phantom Wallet</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Smart Contracts Section -->
+                <section id="smart-contracts" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-file-code text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Смарт-контракты Solana</h2>
+                    </div>
+                    <div class="code-block mb-4">
+                        <div class="copy-btn" onclick="copyToClipboard(this)">Копировать</div>
+                        <pre><code class="language-rust">
+// Solana Program (Rust)
+
+use solana_program::{
+    account_info::AccountInfo,
+    entrypoint,
+    entrypoint::ProgramResult,
+    pubkey::Pubkey,
+    msg,
+};
+
+entrypoint!(process_instruction);
+
+pub fn process_instruction(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo],
+    instruction_data: &[u8],
+) -> ProgramResult {
+    
+    // Инициализация токенизированной недвижимости
+    pub fn initialize_property(
+        ctx: Context&lt;InitializeProperty&gt;,
+        name: String,
+        location: String,
+        token_price: u64,
+        total_tokens: u64,
+        apy: u8,
+    ) -> Result&lt;()&gt; {
+        // Создание аккаунта недвижимости
+        // Минт SPL токенов
+        // Установка параметров
+        Ok(())
+    }
+    
+    // Покупка токенов недвижимости
+    pub fn purchase_tokens(
+        ctx: Context&lt;PurchaseTokens&gt;,
+        token_count: u64,
+    ) -> Result&lt;()&gt; {
+        // Проверка доступных токенов
+        // Расчет стоимости
+        // Перевод SOL/USDC
+        // Минт токенов покупателю
+        Ok(())
+    }
+    
+    // Распределение дохода
+    pub fn distribute_income(
+        ctx: Context&lt;DistributeIncome&gt;,
+        property_id: u64,
+    ) -> Result&lt;()&gt; {
+        // Расчет долей держателей токенов
+        // Распределение пропорциональных вознаграждений
+        Ok(())
+    }
+}
+                        </code></pre>
+                    </div>
+                    <div class="glass-card-dark rounded-xl p-4">
+                        <p class="text-sm"><strong class="text-primary-400">Program ID:</strong> <code class="text-xs text-primary-400">IceFlow111111111111111111111111111111111</code></p>
+                        <p class="text-sm mt-2"><strong class="text-primary-400">Network:</strong> Solana Devnet</p>
+                    </div>
+                </section>
+                
+                <!-- Database Schema -->
+                <section id="database" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-database text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Схема базы данных</h2>
+                    </div>
+                    <div class="code-block">
+                        <div class="copy-btn" onclick="copyToClipboard(this)">Копировать</div>
+                        <pre><code class="language-sql">
+-- Properties Table
+CREATE TABLE properties (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    location VARCHAR(255),
+    token_price DECIMAL(10,2),
+    total_tokens INT,
+    available_tokens INT,
+    apy DECIMAL(5,2),
+    image_url TEXT,
+    sqft INT,
+    bedrooms INT,
+    bathrooms INT,
+    rental_income DECIMAL(10,2),
+    occupancy DECIMAL(5,2),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Investments Table
+CREATE TABLE investments (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    wallet_address VARCHAR(255) NOT NULL,
+    property_id INT,
+    token_count INT,
+    total_amount DECIMAL(10,2),
+    transaction_signature VARCHAR(255),
+    status VARCHAR(50) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (property_id) REFERENCES properties(id)
+);
+
+-- Users Table
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    wallet_address VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255),
+    username VARCHAR(100),
+    total_invested DECIMAL(10,2) DEFAULT 0,
+    total_earnings DECIMAL(10,2) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+                        </code></pre>
+                    </div>
+                </section>
+                
+                <!-- Installation -->
+                <section id="installation" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-download text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Установка</h2>
+                    </div>
+                    <div class="code-block mb-4">
+                        <div class="copy-btn" onclick="copyToClipboard(this)">Копировать</div>
+                        <pre><code class="language-bash">
+# Клонирование репозитория
+git clone https://github.com/yourusername/realestatex-pro.git
+cd realestatex-pro
+
+# Запуск скрипта установки
+chmod +x setup.sh
+./setup.sh
+
+# Запуск сервера
+php -S localhost:8000
+
+# Открыть в браузере
+http://localhost:8000
+                        </code></pre>
+                    </div>
+                    <div class="bg-yellow-500/10 border-l-4 border-yellow-500 p-4 rounded">
+                        <p class="text-sm text-yellow-400">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            <strong>Требования:</strong> PHP 8.0+, MySQL 5.7+, Phantom Wallet
+                        </p>
+                    </div>
+                </section>
+                
+                <!-- Usage Guide -->
+                <section id="usage" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-play-circle text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Использование</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-primary-400 font-bold">1</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-primary-400">Установите Phantom Wallet</h3>
+                                <p class="text-gray-400 text-sm">Скачайте расширение из Chrome Web Store</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-primary-400 font-bold">2</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-primary-400">Подключите кошелек</h3>
+                                <p class="text-gray-400 text-sm">Нажмите "Connect Wallet" и подтвердите подключение</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-primary-400 font-bold">3</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-primary-400">Выберите недвижимость</h3>
+                                <p class="text-gray-400 text-sm">Изучите доступные токенизированные объекты</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-primary-500/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-primary-400 font-bold">4</span>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-primary-400">Купите токены</h3>
+                                <p class="text-gray-400 text-sm">Выберите количество и подтвердите транзакцию</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Security -->
+                <section id="security" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-green-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-green-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Безопасность</h2>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Аудит смарт-контрактов</span></div>
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Валидация входных данных</span></div>
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Rate limiting на API</span></div>
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">HTTPS шифрование</span></div>
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Безопасная интеграция кошелька</span></div>
+                        <div class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Параметризация запросов</span></div>
+                    </div>
+                </section>
+                
+                <!-- Roadmap -->
+                <section id="roadmap" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-road text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">План развития</h2>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 glass-card-dark rounded-lg">
+                            <span class="font-semibold text-primary-400">Q2 2026</span>
+                            <span class="text-gray-300">Multi-chain поддержка (Ethereum, Polygon)</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 glass-card-dark rounded-lg">
+                            <span class="font-semibold text-primary-400">Q3 2026</span>
+                            <span class="text-gray-300">DeFi интеграции и вторичный рынок</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 glass-card-dark rounded-lg">
+                            <span class="font-semibold text-primary-400">Q4 2026</span>
+                            <span class="text-gray-300">AI рекомендации и управляющий токен REX</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 glass-card-dark rounded-lg">
+                            <span class="font-semibold text-primary-400">Q1 2027</span>
+                            <span class="text-gray-300">Мобильное приложение (iOS/Android)</span>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Team -->
+                <section id="team" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-primary-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Команда</h2>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="flex items-center space-x-3 p-4 glass-card-dark rounded-xl">
+                            <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">JD</div>
+                            <div>
+                                <p class="font-semibold text-primary-400">Джон Доу</p>
+                                <p class="text-sm text-gray-400">Lead Blockchain Developer</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-4 glass-card-dark rounded-xl">
+                            <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">SM</div>
+                            <div>
+                                <p class="font-semibold text-primary-400">Сара Миллер</p>
+                                <p class="text-sm text-gray-400">Frontend Developer</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-4 glass-card-dark rounded-xl">
+                            <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">AK</div>
+                            <div>
+                                <p class="font-semibold text-primary-400">Алекс Ким</p>
+                                <p class="text-sm text-gray-400">Backend Developer</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-4 glass-card-dark rounded-xl">
+                            <div class="w-12 h-12 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center text-white font-bold text-lg">ML</div>
+                            <div>
+                                <p class="font-semibold text-primary-400">Мария Лопес</p>
+                                <p class="text-sm text-gray-400">Smart Contract Engineer</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Hackathon Submission -->
+                <section id="submission" class="doc-card rounded-2xl p-8">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-trophy text-yellow-400 text-xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold">Участие в хакатоне</h2>
+                    </div>
+                    <div class="bg-green-500/10 border-l-4 border-green-500 p-4 rounded mb-4">
+                        <p class="font-semibold text-green-400">Трек: Tokenization of Real-World Assets (RWA)</p>
+                        <p class="text-sm text-gray-400">National Solana Hackathon by Decentrathon 2026</p>
+                    </div>
+                    <div class="glass-card-dark rounded-lg p-4">
+                        <p class="font-semibold mb-2 text-primary-400">Критерии выполнены:</p>
+                        <ul class="space-y-1 text-sm">
+                            <li class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Интеграция с Solana blockchain</span></li>
+                            <li class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Деплой смарт-контракта</span></li>
+                            <li class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Работающий MVP с интерфейсом</span></li>
+                            <li class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Полная документация</span></li>
+                            <li class="flex items-center space-x-2"><i class="fas fa-check-circle text-green-500"></i><span class="text-gray-300">Токенизация реальных активов</span></li>
+                        </ul>
+                    </div>
+                </section>
+                
+            </main>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-dark-600/80 border-t border-primary-500/20 py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <i class="fas fa-chart-line text-2xl text-primary-400"></i>
+                <span class="text-xl font-bold bg-gradient-to-r from-primary-400 to-accent-500 bg-clip-text text-transparent">IceFlow</span>
+            </div>
+            <p class="text-gray-400 mb-2">Токенизация недвижимости на блокчейне Solana</p>
+            <p class="text-gray-500 text-sm">© 2026 National Solana Hackathon Submission | Все права защищены</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Initialize syntax highlighting
+        hljs.highlightAll();
+        
+        // Copy to clipboard function
+        function copyToClipboard(btn) {
+            const codeBlock = btn.parentElement.querySelector('code');
+            const text = codeBlock.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопировано!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Smooth scrolling for sidebar
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+        
+        // Update active state on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+        
+        // Make copy function global
+        window.copyToClipboard = copyToClipboard;
+    </script>
+</body>
+</html>

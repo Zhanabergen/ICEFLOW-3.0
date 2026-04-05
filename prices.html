@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цены - IceFlow | Токенизация активов на Solana</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%); }
+        .gradient-text { background: linear-gradient(135deg, #00c6fb 0%, #005bea 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .price-card {
+            background: rgba(31, 41, 55, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(0, 198, 251, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .price-card:hover {
+            transform: translateY(-10px);
+            border-color: #00c6fb;
+            box-shadow: 0 20px 40px rgba(0, 198, 251, 0.2);
+        }
+        .price-card.popular {
+            border: 2px solid #00c6fb;
+            box-shadow: 0 0 30px rgba(0, 198, 251, 0.3);
+        }
+        .snowflake {
+            position: fixed;
+            color: #00c6fb;
+            user-select: none;
+            pointer-events: none;
+            opacity: 0.3;
+            animation: fall linear infinite;
+            z-index: 999;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh); }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+        .token-card {
+            background: rgba(31, 41, 55, 0.5);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+        .token-card:hover {
+            background: rgba(31, 41, 55, 0.8);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-gray-900">
+    <!-- Snow Animation -->
+    <div id="snowContainer"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-gray-900/95 backdrop-blur-lg border-b border-blue-500/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <a href="index.html" class="flex items-center space-x-2">
+                        <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
+                            <i class="fas fa-snowflake text-white text-xl"></i>
+                        </div>
+                        <span class="text-white font-bold text-2xl">IceFlow</span>
+                        <span class="text-blue-400 text-sm ml-2 hidden md:block">Prices</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="index.html" class="text-gray-300 hover:text-blue-400 transition">Главная</a>
+                    <a href="prices.html" class="text-blue-400">Цены</a>
+                    <a href="invest.html" class="text-gray-300 hover:text-blue-400 transition">Инвестировать</a>
+                    <a href="dashboard.html" class="text-gray-300 hover:text-blue-400 transition">Дашборд</a>
+                    <a href="profile.html" class="text-gray-300 hover:text-blue-400 transition">Профиль</a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <div id="authButtons" class="flex items-center space-x-3">
+                        <a href="login.html" class="text-gray-300 hover:text-blue-400 transition px-4 py-2">Войти</a>
+                        <a href="register.html" class="gradient-bg text-white px-6 py-2 rounded-full font-semibold hover:opacity-90 transition shadow-lg">
+                            <i class="fas fa-snowflake mr-2"></i> Регистрация
+                        </a>
+                    </div>
+                    <div id="userMenu" class="hidden dropdown relative">
+                        <div class="user-avatar w-10 h-10 gradient-bg rounded-full flex items-center justify-center cursor-pointer">
+                            <span id="userInitial" class="text-white font-bold">U</span>
+                        </div>
+                        <div class="dropdown-content absolute right-0 top-full mt-2 bg-gray-800 rounded-xl shadow-lg border border-blue-500/20 hidden">
+                            <a href="dashboard.html" class="block px-4 py-2 text-gray-300 hover:text-blue-400">Дашборд</a>
+                            <a href="profile.html" class="block px-4 py-2 text-gray-300 hover:text-blue-400">Профиль</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-red-400 hover:text-red-300">Выйти</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-16 px-6 text-center">
+        <div class="container mx-auto">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4 animate-fade-up">
+                Прозрачные <span class="gradient-text">цены</span>
+                <i class="fas fa-tag text-blue-400 ml-2"></i>
+            </h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto animate-fade-up" style="animation-delay: 0.1s">
+                Выберите подходящий тариф для инвестирования в токенизированные активы
+            </p>
+        </div>
+    </section>
+
+    <!-- Pricing Cards -->
+    <section class="py-12 px-6">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Starter Plan -->
+                <div class="price-card p-8 text-center animate-fade-up" style="animation-delay: 0.2s">
+                    <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-seedling text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Starter</h3>
+                    <div class="text-3xl font-bold text-blue-400 mb-4">
+                        $49<span class="text-sm text-gray-400">/мес</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Для начинающих инвесторов</p>
+                    <ul class="space-y-3 text-left mb-8">
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>До 5 токенов в месяц</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Базовая аналитика</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Email поддержка</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-times-circle text-gray-500 text-sm"></i>
+                            <span class="text-gray-500">Приоритетная поддержка</span>
+                        </li>
+                    </ul>
+                    <a href="register.html" class="block w-full bg-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-600 transition">
+                        Начать
+                    </a>
+                </div>
+
+                <!-- Pro Plan - Popular -->
+                <div class="price-card popular p-8 text-center animate-fade-up relative" style="animation-delay: 0.3s">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                        <span class="gradient-bg text-white text-xs px-3 py-1 rounded-full">Популярный</span>
+                    </div>
+                    <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-rocket text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Pro</h3>
+                    <div class="text-3xl font-bold text-blue-400 mb-4">
+                        $149<span class="text-sm text-gray-400">/мес</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Для активных инвесторов</p>
+                    <ul class="space-y-3 text-left mb-8">
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>До 50 токенов в месяц</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Расширенная аналитика</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Приоритетная поддержка 24/7</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>API доступ</span>
+                        </li>
+                    </ul>
+                    <a href="register.html" class="block w-full gradient-bg text-white py-3 rounded-xl font-semibold hover:opacity-90 transition">
+                        Выбрать Pro
+                    </a>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="price-card p-8 text-center animate-fade-up" style="animation-delay: 0.4s">
+                    <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-building text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Enterprise</h3>
+                    <div class="text-3xl font-bold text-blue-400 mb-4">
+                        Custom
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6">Для институциональных инвесторов</p>
+                    <ul class="space-y-3 text-left mb-8">
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Неограниченные токены</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Персональная аналитика</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>Выделенный менеджер</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-300">
+                            <i class="fas fa-check-circle text-green-400 text-sm"></i>
+                            <span>White-label решение</span>
+                        </li>
+                    </ul>
+                    <a href="contact.html" class="block w-full bg-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-600 transition">
+                        Связаться
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Token Prices Section -->
+    <section class="py-16 px-6 bg-gray-800/30">
+        <div class="container mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                    Текущие цены на токены
+                    <i class="fas fa-chart-line text-blue-400 ml-2"></i>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">
+                    Актуальные цены на токенизированные активы в реальном времени
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Token 1 -->
+                <div class="token-card p-6 animate-fade-up" style="animation-delay: 0.1s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center">
+                                <i class="fas fa-building text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold">Downtown Loft</h3>
+                                <p class="text-gray-400 text-xs">Нью-Йорк</p>
+                            </div>
+                        </div>
+                        <span class="text-green-400 text-sm">+8.5%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-2" id="price1">250 SOL</div>
+                    <div class="flex justify-between text-sm text-gray-400 mb-4">
+                        <span>Market Cap: 250K SOL</span>
+                        <span>Volume: 12.5K SOL</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-1.5 mb-4">
+                        <div class="gradient-bg h-1.5 rounded-full" style="width: 75%"></div>
+                    </div>
+                    <a href="invest.html" class="block w-full bg-blue-600 text-white py-2 rounded-lg text-center hover:bg-blue-700 transition">
+                        Купить токен
+                    </a>
+                </div>
+
+                <!-- Token 2 -->
+                <div class="token-card p-6 animate-fade-up" style="animation-delay: 0.2s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center">
+                                <i class="fas fa-umbrella-beach text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold">Beachfront Villa</h3>
+                                <p class="text-gray-400 text-xs">Майами</p>
+                            </div>
+                        </div>
+                        <span class="text-green-400 text-sm">+12%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-2" id="price2">500 SOL</div>
+                    <div class="flex justify-between text-sm text-gray-400 mb-4">
+                        <span>Market Cap: 250K SOL</span>
+                        <span>Volume: 8.2K SOL</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-1.5 mb-4">
+                        <div class="gradient-bg h-1.5 rounded-full" style="width: 50%"></div>
+                    </div>
+                    <a href="invest.html" class="block w-full bg-blue-600 text-white py-2 rounded-lg text-center hover:bg-blue-700 transition">
+                        Купить токен
+                    </a>
+                </div>
+
+                <!-- Token 3 -->
+                <div class="token-card p-6 animate-fade-up" style="animation-delay: 0.3s">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center">
+                                <i class="fas fa-city text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold">Commercial Tower</h3>
+                                <p class="text-gray-400 text-xs">Дубай</p>
+                            </div>
+                        </div>
+                        <span class="text-green-400 text-sm">+15%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-2" id="price3">1000 SOL</div>
+                    <div class="flex justify-between text-sm text-gray-400 mb-4">
+                        <span>Market Cap: 2M SOL</span>
+                        <span>Volume: 45.3K SOL</span>
+                    </div>
+                    <div class="w-full bg-gray-700 rounded-full h-1.5 mb-4">
+                        <div class="gradient-bg h-1.5 rounded-full" style="width: 30%"></div>
+                    </div>
+                    <a href="invest.html" class="block w-full bg-blue-600 text-white py-2 rounded-lg text-center hover:bg-blue-700 transition">
+                        Купить токен
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Price Chart Section -->
+    <section class="py-16 px-6">
+        <div class="container mx-auto">
+            <div class="ice-effect p-6">
+                <h3 class="text-white font-bold mb-4">Динамика цен на токены</h3>
+                <canvas id="priceChart" height="200"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-16 px-6 bg-gray-800/30">
+        <div class="container mx-auto max-w-3xl">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                    Часто задаваемые вопросы
+                    <i class="fas fa-question-circle text-blue-400 ml-2"></i>
+                </h2>
+            </div>
+
+            <div class="space-y-4">
+                <div class="ice-effect p-6 cursor-pointer" onclick="toggleFAQ(this)">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-white font-semibold">Как часто обновляются цены?</h3>
+                        <i class="fas fa-chevron-down text-blue-400 transition-transform"></i>
+                    </div>
+                    <div class="faq-answer hidden mt-3 text-gray-400 text-sm">
+                        Цены обновляются в реальном времени на основе данных с блокчейна Solana. Каждая транзакция мгновенно отражается на цене токена.
+                    </div>
+                </div>
+
+                <div class="ice-effect p-6 cursor-pointer" onclick="toggleFAQ(this)">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-white font-semibold">Какие комиссии взимаются?</h3>
+                        <i class="fas fa-chevron-down text-blue-400 transition-transform"></i>
+                    </div>
+                    <div class="faq-answer hidden mt-3 text-gray-400 text-sm">
+                        Комиссия платформы составляет 1% от каждой транзакции. Дополнительно взимается стандартная комиссия сети Solana (≈0.000005 SOL).
+                    </div>
+                </div>
+
+                <div class="ice-effect p-6 cursor-pointer" onclick="toggleFAQ(this)">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-white font-semibold">Как я могу продать свои токены?</h3>
+                        <i class="fas fa-chevron-down text-blue-400 transition-transform"></i>
+                    </div>
+                    <div class="faq-answer hidden mt-3 text-gray-400 text-sm">
+                        Вы можете продать токены на вторичном рынке через наш маркетплейс. Просто перейдите в раздел "Мой портфель" и выберите актив для продажи.
+                    </div>
+                </div>
+
+                <div class="ice-effect p-6 cursor-pointer" onclick="toggleFAQ(this)">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-white font-semibold">Как я получаю доход?</h3>
+                        <i class="fas fa-chevron-down text-blue-400 transition-transform"></i>
+                    </div>
+                    <div class="faq-answer hidden mt-3 text-gray-400 text-sm">
+                        Доход от аренды автоматически распределяется между держателями токенов каждый месяц. Средства поступают на ваш подключенный Solana кошелек.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-6 gradient-bg">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                Готовы начать инвестировать?
+            </h2>
+            <p class="text-white/80 text-xl mb-8 max-w-2xl mx-auto">
+                Присоединяйтесь к тысячам инвесторов уже сегодня
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="register.html" class="bg-white text-blue-600 px-8 py-3 rounded-full font-semibold hover:shadow-lg transition inline-flex items-center gap-2">
+                    <i class="fas fa-user-plus"></i> Создать аккаунт
+                </a>
+                <a href="invest.html" class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white/10 transition inline-flex items-center gap-2">
+                    <i class="fas fa-chart-line"></i> Начать инвестировать
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-blue-500/20 py-12 px-6">
+        <div class="container mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <i class="fas fa-snowflake text-white text-sm"></i>
+                        </div>
+                        <span class="text-white font-bold">IceFlow</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">Токенизация реальных активов на Solana</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-3">Продукт</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="prices.html" class="hover:text-blue-400 transition">Цены</a></li>
+                        <li><a href="invest.html" class="hover:text-blue-400 transition">Инвестировать</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">API</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-3">Ресурсы</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-blue-400 transition">Документация</a></li>
+                        <li><a href="#" class="hover:text-blue-400 transition">Блог</a></li>
+                        <li><a href="https://github.com/Zhanabergen" class="hover:text-blue-400 transition">GitHub</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-3">Социальные сети</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition"><i class="fab fa-twitter text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition"><i class="fab fa-discord text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition"><i class="fab fa-telegram text-xl"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition"><i class="fab fa-github text-xl"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-gray-500 text-sm pt-8 border-t border-blue-500/20">
+                <p>Built on Solana — National Solana Hackathon 2026</p>
+                <p class="mt-2">❄️ IceFlow — Холодный расчет, горячие инвестиции ❄️</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Snow animation
+        function createSnow() {
+            const container = document.getElementById('snowContainer');
+            if (!container) return;
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.innerHTML = '<i class="fas fa-snowflake"></i>';
+                snowflake.className = 'snowflake';
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = Math.random() * 5 + 3 + 's';
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                snowflake.style.fontSize = Math.random() * 10 + 10 + 'px';
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Price chart
+        function initPriceChart() {
+            const ctx = document.getElementById('priceChart')?.getContext('2d');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'],
+                        datasets: [
+                            {
+                                label: 'Downtown Loft (SOL)',
+                                data: [180, 200, 220, 240, 230, 250, 270, 260, 280, 290, 285, 300],
+                                borderColor: '#00c6fb',
+                                backgroundColor: 'transparent',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Beachfront Villa (SOL)',
+                                data: [350, 380, 400, 420, 450, 480, 500, 520, 540, 560, 580, 600],
+                                borderColor: '#10b981',
+                                backgroundColor: 'transparent',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Commercial Tower (SOL)',
+                                data: [700, 750, 800, 850, 900, 950, 1000, 1050, 1100, 1150, 1200, 1250],
+                                borderColor: '#f59e0b',
+                                backgroundColor: 'transparent',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { labels: { color: '#fff' } }
+                        },
+                        scales: {
+                            y: { ticks: { color: '#fff' } },
+                            x: { ticks: { color: '#fff' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Toggle FAQ
+        function toggleFAQ(element) {
+            const answer = element.querySelector('.faq-answer');
+            const icon = element.querySelector('.fa-chevron-down');
+            if (answer.classList.contains('hidden')) {
+                answer.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                answer.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Check auth
+        function checkAuth() {
+            const user = localStorage.getItem('iceflow_user');
+            const authButtons = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            
+            if (user) {
+                const userData = JSON.parse(user);
+                if (authButtons) authButtons.classList.add('hidden');
+                if (userMenu) userMenu.classList.remove('hidden');
+                const userInitial = document.getElementById('userInitial');
+                if (userInitial && userData.username) {
+                    userInitial.textContent = userData.username[0].toUpperCase();
+                }
+            }
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('iceflow_user');
+            window.location.href = 'index.html';
+        }
+
+        // Hover dropdown
+        function setupDropdown() {
+            const userMenu = document.getElementById('userMenu');
+            if (userMenu) {
+                userMenu.addEventListener('mouseenter', () => {
+                    const dropdown = userMenu.querySelector('.dropdown-content');
+                    if (dropdown) dropdown.classList.remove('hidden');
+                });
+                userMenu.addEventListener('mouseleave', () => {
+                    const dropdown = userMenu.querySelector('.dropdown-content');
+                    if (dropdown) dropdown.classList.add('hidden');
+                });
+            }
+        }
+
+        // Simulate price updates
+        function simulatePriceUpdates() {
+            const prices = [
+                { id: 'price1', min: 240, max: 260 },
+                { id: 'price2', min: 480, max: 520 },
+                { id: 'price3', min: 980, max: 1020 }
+            ];
+            
+            setInterval(() => {
+                prices.forEach(price => {
+                    const element = document.getElementById(price.id);
+                    if (element) {
+                        const newPrice = (Math.random() * (price.max - price.min) + price.min).toFixed(1);
+                        element.textContent = `${newPrice} SOL`;
+                        
+                        // Add flash effect
+                        element.classList.add('text-green-400');
+                        setTimeout(() => {
+                            element.classList.remove('text-green-400');
+                        }, 500);
+                    }
+                });
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createSnow();
+            initPriceChart();
+            checkAuth();
+            setupDropdown();
+            simulatePriceUpdates();
+        });
+    </script>
+</body>
+</html>
